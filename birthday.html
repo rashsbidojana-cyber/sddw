@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Birthday Surprise 💖</title>
+  <style>
+    :root{
+      --pink:#ffd6e7; --pink2:#ffc2da; --accent:#ff4d6d; --ink:#2c2c2c; --paper:#fffdfa; --yellow:#ffeb3b;
+      --shadow:0 12px 30px rgba(0,0,0,.15);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0; font-family: Poppins, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; background: var(--pink); color:var(--ink); overflow:hidden}
+
+    /* ---------- screens + transitions ---------- */
+    .screen{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column; padding:24px; opacity:0; transform: translateY(10px); pointer-events:none; transition: opacity .5s ease, transform .5s ease}
+    .screen.show{opacity:1; transform:none; pointer-events:auto}
+
+    .title{font-size: clamp(26px, 5vw, 40px); margin:0 0 10px; color:#e91e63; text-shadow:0 2px 0 #fff8}
+    .subtitle{opacity:.8; margin:0 0 12px}
+    .btn{border:none; background:#fff; padding:12px 18px; border-radius:14px; font-weight:700; cursor:pointer; box-shadow: var(--shadow); transition: transform .12s ease, box-shadow .12s}
+    .btn:hover{transform: translateY(-2px); box-shadow:0 16px 34px rgba(0,0,0,.2)}
+
+    .note-corner{position:fixed; right:14px; bottom:12px; color:var(--yellow); font-weight:800; text-shadow:0 1px 0 rgba(0,0,0,.2)}
+    .heart{color:#e60026}
+
+    /* ---------- Screen 1: password ---------- */
+    #pass-screen{background: radial-gradient( circle at 50% 10%, #ffeaf3, var(--pink2));}
+    .pass-wrap{display:flex; gap:10px; background:#fff; padding:12px; border-radius:16px; box-shadow: var(--shadow)}
+    input[type=password]{border:none; outline:none; font-size:18px; padding:10px 12px; border-radius:10px; width:220px}
+    .wobble{animation: wobble 1s both}
+    @keyframes wobble{0%{transform:translateX(0)}15%{transform:translateX(-8px)}30%{transform:translateX(8px)}45%{transform:translateX(-6px)}60%{transform:translateX(6px)}75%{transform:translateX(-4px)}100%{transform:translateX(0)}}
+
+    /* ---------- Screen 2: mini game (emoji gifts) ---------- */
+    #game-screen{background: linear-gradient(180deg, #ffeaf5, var(--pink));}
+    .grid{display:grid; grid-template-columns: repeat(3, min(140px, 28vw)); gap:18px; margin-top:8px}
+    .gift{display:flex; align-items:center; justify-content:center; font-size: clamp(48px, 8vw, 70px); background:#fff; border-radius:22px; box-shadow: var(--shadow); cursor:pointer; aspect-ratio:1/1; transition: transform .12s ease, box-shadow .12s}
+    .gift:hover{transform: translateY(-4px); box-shadow:0 18px 36px rgba(0,0,0,.2)}
+    .shake{animation: shake .35s}
+    @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+    .msg{min-height:28px; margin-top:10px; font-weight:800; color:#d50000; text-shadow:0 1px 0 #fff}
+
+    /* ---------- confetti (shared) ---------- */
+    .confetti{position:fixed; top:-10px; width:10px; height:14px; background:#fff; pointer-events:none}
+
+    /* ---------- Screen 3: big present + paper ---------- */
+    #present-screen{background: linear-gradient(180deg, #ffeefa, #ffd3e6);}    
+    .stage{position:relative; width:100%; height:100%; display:flex; align-items:center; justify-content:center}
+    .congrats{position:absolute; top:8%; left:50%; transform:translateX(-50%); font-weight:900; color:#e91e63; font-size: clamp(22px, 4vw, 32px); text-shadow:0 2px 0 #fff}
+
+    .present{position:relative; width:min(300px, 70vw); height:min(250px, 56vw); filter: drop-shadow(0 20px 40px rgba(0,0,0,.2)); cursor:pointer; animation:bob 2s ease-in-out infinite}
+    @keyframes bob{50%{transform: translateY(-8px)}}
+    .present .lid{position:absolute; inset:auto 0 auto 0; top:0; height:30%; background:#ff5d8f; border-radius:18px 18px 10px 10px; transform-origin: bottom center; transition: transform .6s cubic-bezier(.2,1,.2,1); z-index:3}
+    .present .body{position:absolute; inset:auto 0 0 0; height:76%; background:#ff8fab; border-radius:12px; overflow:hidden}
+    .present .band-v, .present .band-h{position:absolute; background:#fff}
+    .present .band-v{width:14%; height:100%; left:50%; transform:translateX(-50%)}
+    .present .band-h{height:14%; width:100%; top:30%}
+    .present.open .lid{transform: rotateX(70deg) translateY(-6px)}
+
+    .paper{position:absolute; width:min(760px, 90vw); max-height:70vh; background:var(--paper); border-radius:20px; padding:26px 22px; box-shadow:0 14px 50px rgba(0,0,0,.25); transform: translateY(90px) scale(.95); opacity:0; z-index:2; overflow:auto}
+    .paper.show{animation:paperIn .9s ease forwards .25s}
+    @keyframes paperIn{to{transform: translateY(-24px) scale(1); opacity:1}}
+
+    /* cakes row (emoji) */
+    .cakes{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:8px}
+    .cake{font-size:22px; filter: drop-shadow(0 2px 0 rgba(0,0,0,.05))}
+
+    /* candle "18" */
+    .candle18{display:inline-flex; align-items:flex-end; gap:10px; margin:4px 0 14px}
+    .digit{position:relative; width:30px; height:50px; background:#ffccd9; border:3px solid #ff8fab; border-radius:6px; display:flex; align-items:center; justify-content:center; font-weight:900; color:#c2185b; text-shadow:0 1px 0 #fff; box-shadow:inset 0 -6px 0 #ffc1d7}
+    .digit::before{content:""; position:absolute; top:-16px; left:50%; transform:translateX(-50%); width:6px; height:14px; background:#ffd7a3; border-radius:3px}
+    .digit::after{content:""; position:absolute; top:-24px; left:50%; transform:translateX(-50%); width:14px; height:18px; background: radial-gradient(circle at 50% 60%, #fff 0 30%, #ffd54f 30% 60%, #ff8a65 60%); border-radius:50% 50% 45% 45%; animation:flicker .7s infinite alternate ease-in-out; filter: drop-shadow(0 0 6px #ffc107)}
+    @keyframes flicker{from{transform:translateX(-50%) scale(.95)} to{transform:translateX(-50%) scale(1.08)}}
+
+    /* typing effect */
+    .typewrap{position:relative; line-height:1.7; font-size: clamp(16px, 2.4vw, 18px); color:var(--ink); white-space:pre-wrap}
+    .cursor{display:inline-block; width:10px; height:1.1em; background:#222; margin-left:4px; animation: blink 1s step-end infinite; vertical-align: bottom}
+    @keyframes blink{50%{opacity:0}}
+
+    /* balloons for vibe */
+    .balloon{position:fixed; bottom:-80px; width:36px; height:46px; border-radius:50% 50% 48% 48%; background:#fff; opacity:.5; animation: floatUp 10s linear infinite; box-shadow: inset 0 -8px 0 rgba(0,0,0,.06)}
+    .balloon::after{content:""; position:absolute; bottom:-10px; left:50%; transform:translateX(-50%); width:2px; height:28px; background:#fff}
+    @keyframes floatUp{from{transform: translateY(0) translateX(0)} to{transform: translateY(-120vh) translateX(20px)}}
+  </style>
+</head>
+<body>
+  <!-- Screen 1: Password -->
+  <section id="pass-screen" class="screen show">
+    <h1 class="title">Enter Password</h1>
+    <p class="subtitle">Hint: someone special knows it 💘</p>
+    <div class="pass-wrap" id="passBox">
+      <input id="pass" type="password" placeholder="Password" aria-label="Password" />
+      <button class="btn" id="passBtn">Submit</button>
+    </div>
+    <div class="note-corner">The developer loves you <span class="heart">❤</span></div>
+  </section>
+
+  <!-- Screen 2: Mini Game -->
+  <section id="game-screen" class="screen">
+    <h2 class="title">Find the Hidden Gift 🎁</h2>
+    <p class="subtitle">One of these gifts has your surprise. Pick the right one!</p>
+    <div class="grid" id="grid"></div>
+    <div class="msg" id="msg"></div>
+  </section>
+
+  <!-- Screen 3: Present + Paper + Letter -->
+  <section id="present-screen" class="screen">
+    <div class="stage">
+      <div class="congrats" id="congrats">Congratulations! ✨</div>
+      <div class="present" id="present" title="Click to open">
+        <div class="lid"></div>
+        <div class="body"></div>
+        <div class="band-v"></div>
+        <div class="band-h"></div>
+      </div>
+      <div class="paper" id="paper" aria-live="polite">
+        <div class="cakes" aria-hidden="true">
+          <span class="cake">🎂</span><span class="cake">🎂</span><span class="cake">🎂</span>
+        </div>
+        <div class="candle18" aria-hidden="true">
+          <div class="digit">1</div>
+          <div class="digit">8</div>
+        </div>
+        <div id="letter" class="typewrap"></div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const sPass = document.getElementById('pass-screen');
+    const sGame = document.getElementById('game-screen');
+    const sPresent = document.getElementById('present-screen');
+
+    // ---- Password
+    const passBtn = document.getElementById('passBtn');
+    const passInput = document.getElementById('pass');
+    const passBox = document.getElementById('passBox');
+
+    function showScreen(scr){ [sPass,sGame,sPresent].forEach(s=>s.classList.remove('show')); scr.classList.add('show'); }
+
+    passBtn.addEventListener('click', () => {
+      if(passInput.value === '1487') showScreen(sGame);
+      else { passBox.classList.remove('wobble'); void passBox.offsetWidth; passBox.classList.add('wobble'); }
+    });
+    passInput.addEventListener('keydown', e=>{ if(e.key==='Enter') passBtn.click(); });
+
+    // ---- Mini Game
+    const grid = document.getElementById('grid');
+    const msg = document.getElementById('msg');
+    const funny = ["msh deh ya 2osayara", "ghabya bs b7ebk"]; // wrong picks
+
+    function buildGrid(){
+      grid.innerHTML = '';
+      const n = 9; const winner = Math.floor(Math.random()*n);
+      for(let i=0;i<n;i++){
+        const g = document.createElement('button');
+        g.className = 'gift'; g.setAttribute('aria-label','Gift'); g.textContent = '🎁';
+        g.addEventListener('click', ()=>{
+          if(i===winner){ confettiBurst(100); setTimeout(()=>{ showScreen(sPresent); }, 700); }
+          else { g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake'); msg.textContent = funny[Math.floor(Math.random()*funny.length)]; }
+        });
+        grid.appendChild(g);
+      }
+    }
+    buildGrid();
+
+    function confettiBurst(amount=60){
+      for(let i=0;i<amount;i++){
+        const c = document.createElement('div'); c.className = 'confetti';
+        c.style.left = (Math.random()*100)+'vw';
+        c.style.background = `hsl(${Math.random()*360}, 90%, 60%)`;
+        const rot = (Math.random()*360)|0; const fall = 100 + Math.random()*20; const dur = (6+Math.random()*4).toFixed(2);
+        const name = `drop${Date.now()}_${i}`;
+        const key = document.createElement('style');
+        key.textContent = `@keyframes ${name}{ from{ transform: translateY(-20px) rotate(${rot}deg) } to{ transform: translateY(${fall}vh) rotate(${rot+360}deg); opacity:0 } }`;
+        document.head.appendChild(key);
+        c.style.animation = `${name} ${dur}s linear forwards`;
+        document.body.appendChild(c);
+        setTimeout(()=>{ c.remove(); key.remove(); }, (dur*1000)+500);
+      }
+    }
+
+    // ---- Present interactions
+    const present = document.getElementById('present');
+    const paper = document.getElementById('paper');
+    const letter = document.getElementById('letter');
+
+    present.addEventListener('click', ()=>{
+      present.classList.add('open'); confettiBurst(120); paper.classList.add('show'); setTimeout(startTyping, 700);
+    }, { once:true });
+
+    // ---- Typing effect (preserves spaces + line breaks)
+    const text = (
+`Happy birthday ya rooo7yy thanks for always being with me and having my back.
+We went throw alot of things together maybe not all of them were happy moments but i really enjoyed every moment with you.
+We accomplished alot of things this year we had alot of memories both happy and sad but i am really grateful because they were with you.
+Bad things happen but when its with you it always feels different and more easy.
+I love you and how you are really perfect the way you is.
+You always looked beautiful in my eyes i couldn't waste a moment without looking into your eyes.
+Finally thanks for sticking with me i love you so much and i hope our loving era comes back.`);
+
+    function startTyping(){
+      letter.innerHTML = '';
+      const cursor = document.createElement('span'); cursor.className = 'cursor';
+      let i=0; function step(){
+        if(i < text.length){
+          const ch = text[i];
+          if(ch === '\n'){ letter.appendChild(document.createElement('br')); }
+          else { const span = document.createElement('span'); span.textContent = ch; span.style.opacity='0'; span.style.display='inline-block'; span.style.transform='translateY(4px)'; span.style.transition='opacity .25s ease, transform .25s ease'; letter.appendChild(span); requestAnimationFrame(()=>{ span.style.opacity='1'; span.style.transform='translateY(0)'; }); }
+          if(!letter.contains(cursor)) letter.appendChild(cursor);
+          i++;
+          const delay = (ch==='.'||ch===','||ch==='\n') ? 130 : (ch==='!'||ch==='?') ? 160 : 26;
+          setTimeout(step, delay);
+        } else { cursor.remove(); spawnBalloons(10); }
+      }
+      step();
+    }
+
+    function spawnBalloons(n){
+      for(let i=0;i<n;i++){
+        const b = document.createElement('div'); b.className = 'balloon';
+        b.style.left = (Math.random()*100)+'vw'; b.style.background = `hsl(${Math.random()*360}, 80%, 85%)`; b.style.animationDuration = (8 + Math.random()*5) + 's';
+        document.body.appendChild(b); setTimeout(()=> b.remove(), 13000);
+      }
+    }
+  </script>
+</body>
+</html>
